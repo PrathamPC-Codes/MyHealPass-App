@@ -11,7 +11,8 @@
     "check:contrast": "node scripts/check-contrast.mjs brand/tokens.json",
     "check:classes": "node scripts/check-classes.mjs",
     "check:paths": "node scripts/check-paths.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:messages && npm run check:contrast && npm run check:classes && npm run check:paths"
+    "check": "npm run lint && npm run typecheck && npm run check:messages && npm run check:contrast && npm run check:classes",
+    "check:built": "npm run check:paths"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -20,7 +21,6 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -28,7 +28,6 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "wrangler": "^4.177.0"
+    "typescript": "^5"
   }
 }

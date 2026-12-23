@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>MyHealPass</title>
+    <!--
+      The website links here as {APP_URL}/signup?lang={lang}, which is the
+      contract in docs/PROJECT_BRIEF.md section 6. Every real page of this app
+      lives under a language prefix (/en/signup/), so this address has no page
+      of its own and has to send the visitor on.
+
+      The script comes BEFORE the meta refresh on purpose. Both would fire,
+      and the meta refresh can only name one fixed language, so if it won a
+      Hindi visitor would land in English. A script in the head runs while the
+      page is still being parsed, so putting it first settles the order.
+
+      Every link is RELATIVE on purpose. GitHub Pages serves a project site
+      from a sub-folder named after the repository, and a link beginning with
+      "/" would jump out of that sub-folder to a page that does not exist.
+
+      With JavaScript off the meta refresh still works, and English is the
+      honest default because the query string cannot be read without it. If
+      both are blocked, the list in the body is what the visitor sees.
+    -->
+    <script>
+      (function () {
+        var supported = ['en', 'hi', 'mr'];
+        function go(tag) {
+          location.replace('../' + tag + '/signup/');
+        }
+        // What the website asked for, if it is a language this app serves.
+        var asked = /[?&]lang=([^&]*)/.exec(location.search);
+        if (asked) {
+          var want = decodeURIComponent(asked[1]).toLowerCase().split('-')[0];
+          if (supported.indexOf(want) !== -1) {
+            go(want);
+            return;
+          }
+        }
+        // Otherwise the visitor's own language, then English.
+        var langs = navigator.languages || [navigator.language || 'en'];
+        for (var i = 0; i < langs.length; i++) {
+          var tag = String(langs[i]).toLowerCase().split('-')[0];
+          if (supported.indexOf(tag) !== -1) {
+            go(tag);
+            return;
+          }
+        }
+        go('en');
+      })();
+    </script>
+    <meta http-equiv="refresh" content="0; url=../en/signup/" />
+  </head>
+  <body>
+    <p>Redirecting to <a href="../en/signup/">English</a>.</p>
+    <ul>
+      <li><a href="../en/signup/">English</a></li>
+      <li><a href="../hi/signup/">हिन्दी</a></li>
+      <li><a href="../mr/signup/">मराठी</a></li>
+    </ul>
+  </body>
+</html>

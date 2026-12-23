@@ -1,0 +1,86 @@
+# Builds the app and publishes it to GitHub Pages.
+#
+# It runs on every push to main, and on the "Run workflow" button when you want
+# to republish without changing anything — which is what you need after
+# changing one of the repository variables below, because both are read while
+# the app is BUILT, not while it is visited.
+#
+# Nothing is published unless every check passes. The checks are the same ones
+# CI runs, repeated here on purpose: this workflow is then self-contained, and
+# can be read from top to bottom without knowing what else ran.
+#
+# No secrets. GitHub Pages is published with a token this workflow is given for
+# the length of the run, so there is no API key to create, store or rotate.
+name: Deploy app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time. Two pushes close together must not race each other to
+# the live app; the second waits rather than being thrown away.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  build:
+    name: Check and build
+    runs-on: ubuntu-latest
+
+    env:
+      # The folder GitHub Pages serves this app from. For a project site that
+      # is "/" plus the repository name. Empty for a custom domain or a user
+      # site, both of which are served from the root.
+      BASE_PATH: ${{ vars.BASE_PATH }}
+      # The website's public address. While it is empty the app shows no link
+      # back to the website rather than a link that leads nowhere.
+      NEXT_PUBLIC_WEBSITE_URL: ${{ vars.NEXT_PUBLIC_WEBSITE_URL }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint, type-check and check the source
+        run: npm run check
+
+      - name: Build the static app
+        run: npm run build
+
+      - name: Check every address the website links to
+        run: npm run check:built
+
+      - name: Upload the app
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>MyHealPass</title>
+    <!--
+      Every page of this app lives under a language prefix, so the address
+      with no language has no page of its own and has to send the visitor on.
+      This is the address a person types or shares, so it must never be a 404.
+
+      Every link below is RELATIVE on purpose. GitHub Pages serves a project
+      site from a sub-folder named after the repository, and a link beginning
+      with "/" would jump out of that sub-folder and land on a page that does
+      not exist. Written relatively, the same file works whether the app is
+      served from https://example.com/ or from
+      https://user.github.io/MyHealPass-App/.
+
+      The meta refresh works with no JavaScript, the script improves on it by
+      honouring the browser's own language, and the list underneath is what
+      someone sees if both are blocked. There is no ?lang to read here, so
+      unlike the contract pages the order of the two does not matter.
+    -->
+    <meta http-equiv="refresh" content="0; url=en/" />
+    <script>
+      (function () {
+        var supported = ['en', 'hi', 'mr'];
+        var langs = navigator.languages || [navigator.language || 'en'];
+        for (var i = 0; i < langs.length; i++) {
+          var tag = String(langs[i]).toLowerCase().split('-')[0];
+          if (supported.indexOf(tag) !== -1) {
+            location.replace(tag + '/');
+            return;
+          }
+        }
+        location.replace('en/');
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to <a href="en/">English</a>.</p>
+    <ul>
+      <li><a href="en/">English</a></li>
+      <li><a href="hi/">हिन्दी</a></li>
+      <li><a href="mr/">मराठी</a></li>
+    </ul>
+  </body>
+</html>

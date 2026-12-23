@@ -6,10 +6,12 @@ on:
   pull_request:
     branches: [main]
 
-# A second push while the first is still running makes the first irrelevant.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
   check:
@@ -25,33 +27,14 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Lint
-        run: npm run lint
-
-      - name: Types
-        run: npm run typecheck
-
-      # The three catalogues must hold the same keys. A missing one would show
-      # a patient a broken string in the language they chose.
-      - name: Translations
-        run: npm run check:messages
-
-      - name: Contrast
-        run: npm run check:contrast
-
-      - name: Colour utilities
-        run: npm run check:classes
-
-      # The contract with the website: these four paths must exist, or a
-      # button over there becomes a dead end.
-      - name: Contract paths
-        run: npm run check:paths
+      - name: Lint, type-check and check the source
+        run: npm run check
 
       - name: Build
         run: npm run build
 
-      # Proves the app still packages for its host. The adapter excludes some
-      # Next.js versions outright, so a routine dependency bump can break
-      # deployment while the ordinary build stays green.
-      - name: Package for Cloudflare
-        run: npx opennextjs-cloudflare build
+      # After the build, not before. This reads out/ — what the host will
+      # actually serve — because the contract with the website is about
+      # addresses a visitor can reach, not about files the author wrote.
+      - name: Check every address the website links to
+        run: npm run check:built

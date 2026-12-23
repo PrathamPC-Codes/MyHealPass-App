@@ -155,8 +155,9 @@ Browser  ──1── Next.js server  ──2── model provider (paid tier)
 ### Frontend
 
 Next.js App Router with TypeScript, the same framework as the website, so one
-person can work on both and the two look like one product. Server-rendered
-rather than statically exported: this app has accounts and needs a server.
+person can work on both and the two look like one product. Statically exported,
+like the website: see the hosting section below for why the server this was
+once going to need is deferred to the milestone that actually needs it.
 
 Tailwind v4 reading `brand/tokens.json`, copied unchanged from the website.
 Shared tokens are what make the app feel like the same company rather than a
@@ -168,9 +169,13 @@ of showing a broken string to a patient.
 
 ### Backend
 
-Next.js server routes. No separate API service: a second deployment is a second
-thing to secure, pay for and keep awake, and there is nothing here that needs
-it.
+No API service of this project's own, at any point. Accounts, consents and
+bookings are handled by the backend provider directly from the browser, and the
+one call that must keep a secret — the model call in section 5 — runs as a
+function belonging to that same provider.
+
+A second deployment would be a second thing to secure, pay for and keep awake,
+and nothing here needs one.
 
 Supabase for accounts, database and sessions — its free tier is genuinely free
 and needs no card, and the pause and backup problems in 2.1 stop mattering once
@@ -179,8 +184,30 @@ not their records.
 
 ### Hosting
 
-Cloudflare's free tier. The website is already deployed from GitHub Actions;
-this follows the same pattern.
+GitHub Pages, exactly like the website, built and published by GitHub Actions.
+
+A server was planned here, because section 5 needs one: the model's key cannot
+reach the browser. That is still true and still coming. But milestones A1 to A4
+need no server at all — accounts are handled by the backend directly from the
+browser — so the server is deferred to the milestone that genuinely needs it,
+rather than carried early as a second host and a second account.
+
+When A5 arrives, the one call that needs a secret runs as a function belonging
+to the same backend that already holds the accounts. There is no second host at
+any point.
+
+What a static host cannot do is redirect. The website links to
+`{APP_URL}/signup?lang=en` (section 6 of the brief), and every page of this app
+lives under a language prefix, so those four addresses have no page of their
+own. Five files in `public/` do that work: a script that honours `?lang`, a
+meta refresh behind it for a visitor with JavaScript off, and a list of plain
+links behind that. `npm run check:built` reads the built output and fails if
+any of those addresses, or any link inside them, stops resolving.
+
+The cost of this choice is the address. A project site is served from
+`https://user.github.io/MyHealPass-App/`, which is free and works, but is not
+an address a patient will readily trust with a medical report. A domain of
+one's own is the fix, and it needs a card.
 
 ---
 

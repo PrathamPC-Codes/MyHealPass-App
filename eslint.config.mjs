@@ -12,11 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // The Cloudflare adapter's output. It is generated, it is enormous, and
-    // linting it buries this repository's own problems under twelve thousand
-    // warnings from somebody else's bundled code.
-    ".open-next/**",
-    ".wrangler/**",
   ]),
 ]);
 
