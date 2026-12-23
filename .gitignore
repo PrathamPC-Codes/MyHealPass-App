@@ -32,3 +32,10 @@ coverage/
 .nyc_output/
 playwright-report/
 test-results/
+
+# Cloudflare adapter output
+.open-next/
+.wrangler/
+
+# TypeScript incremental build cache
+*.tsbuildinfo

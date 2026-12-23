@@ -1,0 +1,35 @@
+{
+  "Meta": {
+    "appName": "MyHealPass",
+    "tagline": "Understand your medical report in your own language"
+  },
+  "Nav": {
+    "skipToContent": "Skip to content",
+    "home": "Home",
+    "language": "Language",
+    "backToWebsite": "About MyHealPass"
+  },
+  "Building": {
+    "eyebrow": "Being built",
+    "signupTitle": "Creating an account is not open yet",
+    "signupBody": "This is where you will create a free account. It is not ready, so nothing here will ask you for a password or for anything about your health.",
+    "loginTitle": "Signing in is not open yet",
+    "loginBody": "This is where you will sign in once accounts are open. There is nothing to sign in to yet.",
+    "reportTitle": "Reading reports is not open yet",
+    "reportBody": "This is where you will paste or upload a written report and read it explained in your own language. It is not ready, so please do not send a report anywhere yet.",
+    "doctorsTitle": "Booking a consultation is not open yet",
+    "doctorsBody": "This is where you will book an online consultation with an Indian specialist. We are still speaking to specialists, so there is nothing to book yet.",
+    "whatNow": "What you can do now",
+    "readWebsite": "Read about MyHealPass",
+    "readWebsiteBody": "The website explains what this will do, what it will not do, and who is building it."
+  },
+  "Home": {
+    "title": "MyHealPass is being built",
+    "body": "This is the web app. It is not open yet. When it is, you will be able to upload a written medical report, read it explained in English, Hindi or Marathi, and speak to an Indian specialist before you travel.",
+    "noData": "Nothing here collects your information. There is no account to create yet and no report to send."
+  },
+  "Footer": {
+    "draft": "Early access. Not open yet.",
+    "website": "About MyHealPass"
+  }
+}
