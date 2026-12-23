@@ -1,0 +1,381 @@
+# MyHealPass App — architecture
+
+This file records what the app is, how it is built, and **why each decision was
+made**. The reasoning matters more than the choices: a later reader who knows
+only the choices will undo them.
+
+Every claim in section 2 comes from a source listed in section 11. Where the
+evidence was weak, it says so.
+
+---
+
+## 1. What the app is
+
+A patient somewhere outside India is holding a medical report they cannot
+read. It is in English, full of abbreviations and reference ranges, and it
+concerns them or someone they love. They are deciding whether to spend money
+they may not have on travelling to another country for treatment.
+
+The app does three things:
+
+1. Explains that report to them, in English, Hindi or Marathi.
+2. Lets them ask about it.
+3. Lets them speak to an Indian specialist before they travel.
+
+It is a web app, used in a browser, on a phone, often on a slow connection.
+
+### What it is not
+
+It is not a hospital directory, a quote engine or a booking marketplace. Every
+established platform in this field is one of those — they compete on logistics
+and price. This app competes on **comprehension**, which none of them offers.
+Building a directory would mean entering their business with none of their
+advantages. See section 10.
+
+---
+
+## 2. The four findings this design is built around
+
+### 2.1 The free database has no backups
+
+The free Supabase tier gives 500 MB, pauses a project after about a week of
+inactivity, and takes **no backups at all**.
+
+For anything holding medical reports that is disqualifying: it is data that can
+be lost outright, and losing it sits badly against the "reasonable security
+safeguards" duty in the DPDP Rules, where the top penalty is ₹250 crore. The
+weekly pause is its own problem — a pre-launch app with light traffic would
+sleep constantly and a patient returning after eight days would find nothing.
+
+### 2.2 Models get medical text wrong about one and a half times in a hundred
+
+A peer-reviewed framework study in *npj Digital Medicine* measured a **1.47%
+hallucination rate and a 3.45% omission rate** across 18 configurations on
+medical summarisation.
+
+At that rate, out of every hundred patients, one or two receive an explanation
+containing something their report does not say.
+
+The shape of the errors matters more than the rate. Evaluations of
+patient-facing summaries found the failures are mostly **subtle distortions and
+over-interpretations, not obvious inventions** — in one case a patient's
+recorded weight was misstated. An invented sentence gets noticed. A number that
+is slightly wrong does not. One paper notes directly that distorted laboratory
+values carry serious safety consequences.
+
+No published study measures plain-language explanation of laboratory values,
+which is exactly what this app does. **There is no safety baseline to inherit.**
+
+### 2.3 Software with a medical purpose is regulated
+
+CDSCO finalised its guidance on medical device software on 21 July 2026
+(CDSCO/MD/GD/MDSW/01/2026), under the Medical Devices Rules 2017. Scope is
+decided by **function**: software serving a medical purpose is covered, and
+AI-based software carries extra duties around training data, bias and
+explainability.
+
+The dividing line is between **interpreting a patient's condition** and
+**explaining what words mean**. "Your haemoglobin is low, which suggests
+anaemia" leans towards a medical purpose. "Haemoglobin carries oxygen; your
+report shows 9.2 and the range printed on it is 12–15" does not.
+
+This is why section 5 is written the way it is. The product's promise that it
+offers "understanding only, not a diagnosis" has to be **enforced by the
+software**, not stated in a footnote.
+
+### 2.4 Anonymous teleconsultation is not allowed
+
+India's Telemedicine Practice Guidelines require that patient and practitioner
+know each other's identity, that consent is recorded in the patient's record,
+and that the practitioner is registered. They do not cover practitioners
+working outside India, and a patient abroad brings their own country's rules.
+
+This is a product requirement, not a legal footnote: it decides what the signup
+screen asks for, and it is why A7 cannot be a one-click booking.
+
+---
+
+## 3. The decision that answers all four: nothing is stored
+
+**A medical report is never written to a server. Neither is its explanation.**
+
+A report is uploaded, read in memory, explained, returned to the patient, and
+dropped when the request ends. The database holds accounts, consent records and
+bookings. **It holds no health data at all.**
+
+What this buys:
+
+| Problem | Why it stops being a problem |
+|---|---|
+| No backups on the free tier | There is no health data to back up |
+| A breach exposing reports | A breach cannot leak what was never kept |
+| "Delete my report at any time" | True by construction, not by a delete button |
+| DPDP exposure | Almost no sensitive personal data is processed at rest |
+| Storage cost and quota | Nothing to store |
+
+This is privacy built into the shape of the system rather than promised in a
+policy page. It is also the one claim no competitor in this field can make.
+
+**The cost, stated plainly.** A patient cannot sign in next month and reread an
+old explanation. They download it instead, as a file on their own device, at
+the moment it is made. If saving is ever added it must be an explicit choice,
+off by default, and it turns the app into something that holds medical records
+— with every obligation in 2.1 and 2.3 arriving at once.
+
+### What the database does hold
+
+| Table | Holds | Why it is not health data |
+|---|---|---|
+| `accounts` | email, language, created date | Identity, not condition |
+| `consents` | which consent, when, what text was shown | A record that consent happened |
+| `bookings` | who, which specialist, when, meeting link | An appointment, not a diagnosis |
+| `audit` | who did what, when | Required to show deletion really happened |
+
+No table has a column for a report, a finding, a value, or a summary. If a
+future change adds one, this architecture has been abandoned and sections 2.1
+and 2.3 apply again in full.
+
+---
+
+## 4. Shape of the system
+
+```
+Browser  ──1── Next.js server  ──2── model provider (paid tier)
+   │                  │
+   │                  └──3── Supabase: accounts, consents, bookings
+   └──4── the explanation, shown and downloadable. Never sent back to us.
+```
+
+1. The file never leaves the request. Text is extracted server-side because
+   browsers vary too much to rely on; the bytes are held in memory only.
+2. Paid tier only. Section 6.
+3. No health data crosses this line.
+4. The patient keeps the only lasting copy.
+
+### Frontend
+
+Next.js App Router with TypeScript, the same framework as the website, so one
+person can work on both and the two look like one product. Server-rendered
+rather than statically exported: this app has accounts and needs a server.
+
+Tailwind v4 reading `brand/tokens.json`, copied unchanged from the website.
+Shared tokens are what make the app feel like the same company rather than a
+different one with a similar logo.
+
+next-intl with `en`, `hi`, `mr`, the same three catalogues and the same key
+parity check as the website, so a missing translation fails the build instead
+of showing a broken string to a patient.
+
+### Backend
+
+Next.js server routes. No separate API service: a second deployment is a second
+thing to secure, pay for and keep awake, and there is nothing here that needs
+it.
+
+Supabase for accounts, database and sessions — its free tier is genuinely free
+and needs no card, and the pause and backup problems in 2.1 stop mattering once
+no health data is stored. A paused project costs a patient a slow first load,
+not their records.
+
+### Hosting
+
+Cloudflare's free tier. The website is already deployed from GitHub Actions;
+this follows the same pattern.
+
+---
+
+## 5. How an explanation is produced
+
+This section is a specification, not a suggestion. It is the answer to 2.2 and
+2.3 together.
+
+**The model is never asked to summarise.** It is asked to find terms in the
+report and explain what each one means. The output is a list of pairs:
+
+> **Your report says:** `Haemoglobin 9.2 g/dL (ref 12.0–15.0)`
+> **What that means:** Haemoglobin is the protein in blood that carries oxygen.
+> Your report shows 9.2, and the range printed on your report is 12.0 to 15.0.
+
+Rules the implementation must enforce:
+
+1. **Every explanation is anchored.** The quoted text must appear verbatim in
+   the uploaded report. An explanation whose quote cannot be found in the
+   source is dropped before the patient sees it. This is a check in code, not
+   an instruction to the model.
+2. **Numbers are never restated from memory.** Values and ranges are taken from
+   the report text, not from what the model produced. This removes the exact
+   failure in 2.2 — a value that is subtly wrong.
+3. **No statement about the patient.** No cause, no diagnosis, no prognosis, no
+   treatment, no reassurance, no alarm. The sentence explains a word; the
+   report supplies the number; the patient draws their own conclusion with a
+   doctor.
+4. **Unknown terms are listed, not guessed.** A term the model cannot explain
+   is shown as "not explained" with a suggestion to ask the specialist. Silence
+   is safer than invention.
+5. **The patient can always see the original.** The report text stays on screen
+   beside the explanation for as long as the session lasts.
+
+Rule 1 and rule 2 are what make this safe. Together they mean a hallucination
+produces a *missing* explanation rather than a *wrong* one — the failure mode
+is turned from dangerous into merely disappointing.
+
+**Nothing from this reaches a patient until a pharmacist has read real output
+against real reports.** There is no published baseline to lean on; the review
+is the baseline.
+
+---
+
+## 6. The model provider
+
+A paid tier is required and this is not negotiable.
+
+Free tiers of the major providers state that prompts may be used to improve the
+product, that human reviewers may read them, that sensitive or personal data
+should not be submitted, and in some cases that the free tier may not serve
+users in the EEA, Switzerland or the UK. Each of those alone rules it out here:
+the product promises reports are not shared without permission, and the patients
+are international by definition.
+
+The actual cost is small — a report is a few thousand tokens, so a few hundred
+rupees a month at early-access volume. The obstacle is the card, not the money.
+
+**If no card is available**, the honest alternative is to ship A1 to A4 and A7
+and write the explanations by hand at first. That costs nothing, is a real
+approach rather than a compromise, and it shows what patients actually ask
+before any of it is automated. It requires changing the product facts, because
+they currently promise an automatic explanation.
+
+---
+
+## 7. What the patient sees
+
+The interface has one job: a frightened person on a phone has to get from "I
+cannot read this" to "now I understand it" without being asked to think about
+software.
+
+**Signing up asks for as little as possible.** Email, password, language. Not a
+name, not a date of birth, not a phone number — none of it is needed to explain
+a report, and every field is something that can later leak. Identity
+verification is asked for at booking, where the rules in 2.4 require it, and
+not before.
+
+**The three steps are the three screens.** Upload, read, book. The website
+already promises those three steps in that order; the app must not add a fourth.
+
+**The explanation is the whole screen.** Report on one side, explanation on the
+other, scrolling together on a desktop and stacked on a phone. No dashboard, no
+cards, no tiles. The patient came for one thing.
+
+**The limits are part of the page, not a footnote.** That the explanation is for
+understanding and not a diagnosis sits with the explanation itself, in the same
+type size, where it cannot be scrolled past. Not a grey line at the bottom. Not
+a dialog to dismiss.
+
+**Waiting is explained.** Reading a report takes seconds and the patient is
+anxious. The screen says what is happening in words, not a spinner.
+
+**Failure says what to do.** A scanned photograph cannot be read in this phase.
+That message must say so plainly and say what would work — not "unsupported
+file type".
+
+**Every screen works at 320 px, in three languages, meets AA contrast, and has
+44 px controls.** Devanagari is never split into single characters by any
+animation.
+
+---
+
+## 8. What is checked automatically
+
+The same gates as the website, in CI, because they catch what review misses:
+lint, types, translation key parity across the three languages, contrast, the
+shared durations and easings, and a build that fails on any of them.
+
+Two more belong to this repository:
+
+- **No health-data columns.** A check that fails the build if the schema grows
+  a column that looks like it holds a report, a finding or a summary. Section 3
+  is only true while nothing contradicts it.
+- **Every explanation is anchored.** A test that feeds known reports through
+  the pipeline and fails if any explanation survives whose quote is not in the
+  source.
+
+---
+
+## 9. What is deliberately not built
+
+| Not built | Why |
+|---|---|
+| Questions about the report (A6) | Free-form questions are where a model most readily says something the report does not contain. The explanation is the product; this follows once it is proven |
+| Storing reports or summaries | Section 3 |
+| Hospital listings, quotes, price comparison | Phase 2 in the product roadmap, and the competitor's game — see section 10 |
+| ABDM / ABHA integration | Not required for private health apps, and international patients have no ABHA identifier. Revisit only if the product goes domestic |
+| A mobile app | Phase 3. A browser works on every phone today |
+| Reading scans, photographs or DICOM | Phase 1 is written reports. Saying so plainly is better than failing quietly |
+
+---
+
+## 10. What the established platforms do, and why this differs
+
+Primary sources on the largest platforms show one consistent model: the patient
+pays nothing, the hospital pays a commission per patient, and a **human
+coordinator** reads the patient's documents and matches them to a clinic. The
+rest is logistics — visa paperwork, travel, accommodation, follow-up. One
+platform charges a booking fee deducted from the treatment price; otherwise
+they are the same shape.
+
+Their product is logistics and price. **None of them explains the patient's
+report to them.**
+
+That gap is this app's entire reason to exist, and it sets the strategy: build
+the explanation properly before building anything a competitor already has.
+A directory or a quote engine would mean competing on their terms with none of
+their hospital relationships.
+
+One fact worth recording because it affects the later roadmap: since 30 August
+2019 foreigners may receive any treatment in India except organ transplants
+without a medical visa. A visa tracker may be worth less than it appears.
+
+---
+
+## 11. Sources
+
+Findings above are drawn from these. Where a source was a vendor blog or an SEO
+listicle rather than a primary document, it is marked, and the claim is treated
+as unconfirmed.
+
+**Primary or peer-reviewed**
+
+- Telemedicine Practice Guidelines, Board of Governors in supersession of the
+  Medical Council of India — https://nmcn.in/public/assets/pdf/Telemedicine%20Practice%20Guidelines.pdf
+- DPDP Rules 2025, Press Information Bureau —
+  https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf
+- "A framework to assess clinical safety and hallucination rates of LLMs for
+  medical text summarisation", *npj Digital Medicine* —
+  https://www.nature.com/articles/s41746-025-01670-7
+- "Hallucinations and Key Information Extraction in Medical Texts" (preprint) —
+  https://arxiv.org/pdf/2504.19061
+- "Evaluating AI Generated Summaries for Cancer Patients" (preprint) —
+  https://arxiv.org/pdf/2608.26154
+- "Adversarial Evaluation of Large Language Models for Patient-Friendly
+  Radiology Report Summarization" (preprint) — https://arxiv.org/pdf/2611.10277
+
+**Company statements**
+
+- Bookimed, partnership terms — https://us-uk.bookimed.com/doc/partnership/
+- Bookimed, about — https://us-uk.bookimed.com/about/
+
+**Secondary, treated as unconfirmed**
+
+- CDSCO software guidance, law-firm summary —
+  https://natlawreview.com/article/code-compliance-decoding-indias-medical-device-software-guidance
+- CDSCO final guidance, trade press —
+  https://medicalbuyer.co.in/cdsco-issues-final-guidance-on-regulating-medical-device-software/
+- ABDM integration requirements, vendor —
+  https://qualysec.com/abdm-integration-checklist/
+- Supabase free tier limits, vendor — https://expresstech.io/supabase-free-tier/
+- Medical tourism in India, encyclopaedia —
+  https://en.wikipedia.org/wiki/Medical_tourism_in_India
+
+The CDSCO classification of this specific product needs regulatory counsel
+before A5 reaches a patient. This document is designed to stay well clear of
+the line; it does not certify that it does.
