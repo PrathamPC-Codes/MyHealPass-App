@@ -267,6 +267,73 @@ one's own is the fix, and it needs a card.
 
 ---
 
+### Refusing a script this app did not ship
+
+Every page carries a Content Security Policy in a meta element, because GitHub
+Pages serves no headers of its own.
+
+This matters more here than for most sites, for a reason recorded above: the
+app and the website share one origin, and browser storage is scoped to an
+origin and not a path. That was measured — a value written on the app's path
+was read back from the website's. So any script that ever runs on this origin
+can reach everything either site has stored. A policy that will not run a
+script this app did not ship is the cheapest defence against that, and the only
+one that does not depend on anyone remembering to be careful.
+
+**Why hashes, and not the two easier answers.** A strict policy was tried first
+and measured: every page loaded without error, and the paste box was dead.
+Next.js hydrates through inline scripts, so refusing inline scripts refuses the
+app. The usual remedy is `'unsafe-inline'`, which permits *any* inline script,
+including one an attacker injects — the exact thing the policy exists to
+refuse, so it would be decoration. The other remedy is a nonce, which needs a
+server to mint one per request; this app is static files on a host that runs no
+code of ours, so there is no such moment.
+
+That leaves hashes. `scripts/seal-csp.mjs` runs after every build, hashes each
+inline script the build produced, and names those hashes in that page's policy.
+A script the build did not produce matches no hash and does not run. It is
+wired into `check:built`, which runs before the upload in both workflows, so
+what ships is what was sealed.
+
+Proved rather than assumed: an inline script that reads everything in storage
+was injected into the live page and refused, leaving its variable undefined; an
+external script from another domain was refused too.
+
+**What it cannot do.** Three directives are ignored when a policy arrives in a
+meta element, by specification: `frame-ancestors`, `report-uri` and `sandbox`.
+So this cannot stop the app being framed by another site, and nothing on this
+host can, because there are no headers to set. That is a real limit of the
+address and is recorded rather than papered over. It is one more entry on the
+list of what the address costs.
+
+One directive is worth watching as the product grows. `connect-src 'self'`
+means the app talks to nowhere but its own origin. When the explanation is
+built, the model provider's host is added there and nowhere else, which makes
+that single line the complete list of everywhere a patient's report could
+travel. It should never hold more than one host.
+
+### Consent, enforced by the compiler
+
+The dangerous moment in this product is the one where a patient's report leaves
+their browser. Today it cannot, and a browser-driven check holds that in place
+by pasting a report and asserting that nothing was sent and nothing stored.
+
+But the explanation feature exists in order to send it, and consent does not
+usually fail through malice. It fails through a function written later that
+takes a string, with the consent screen beside it rather than in front of it.
+
+So consent here is a value that cannot be made up. `lib/consent.ts` keys the
+type to a unique symbol that is not exported, so no code elsewhere can
+construct a `Consent` or write a literal that satisfies it. Anything that sends
+report text takes a `SendableReport`, and there is one way to obtain one.
+
+`scripts/check-consent.mjs` asserts that three attempts to forge a `Consent`
+fail to compile, and that no file outside `lib/consent.ts` casts its way to
+one. The first catches carelessness. The second is needed because TypeScript
+permits `as unknown as Consent` anywhere, so the type alone cannot stop someone
+who means it — it can only make the act visible. Claiming more than that would
+be dishonest.
+
 ## 5. How an explanation is produced
 
 This section is a specification, not a suggestion. It is the answer to 2.2 and
@@ -369,19 +436,70 @@ animation.
 
 ## 8. What is checked automatically
 
-The same gates as the website, in CI, because they catch what review misses:
-lint, types, translation key parity across the three languages, contrast, the
-shared durations and easings, and a build that fails on any of them.
+An earlier version of this section described two checks in the present tense
+that had not been written. That is worse than saying nothing, because it
+retires a worry without earning it. So this list separates what runs today from
+what does not exist yet, and every entry below was proved able to fail by
+breaking it on purpose before it was trusted.
 
-Two more belong to this repository:
+**On the source, every push — `npm run check`**
 
-- **No health-data columns.** A check that fails the build if the schema grows
-  a column that looks like it holds a report, a finding or a summary. Section 3
-  is only true while nothing contradicts it.
-- **Every explanation is anchored.** A test that feeds known reports through
-  the pipeline and fails if any explanation survives whose quote is not in the
-  source.
+- Lint and types.
+- The three translation catalogues hold the same keys, and nothing is still in
+  English except a short list of strings that are the same in every language on
+  purpose, each with its reason.
+- 31 text pairs meet AA contrast, and 5 non-text pairs are measured.
+- Every colour utility names a colour that exists. Tailwind emits nothing for a
+  name it does not know, so a typo silently inherits whatever it was given;
+  this has caught that twice.
+- Nine tests on reading pasted report text, including the letterhead that two
+  earlier versions of that logic read as a complete report.
+- Consent cannot be forged by hand, and nothing casts its way around it.
 
+**On the built output, before it ships — `npm run check:built`**
+
+- The hash of every inline script is written into that page's security policy,
+  and the build fails if any page carries no policy to seal. Pages Next.js
+  writes for itself are named as explicit exceptions, so a new page without one
+  still fails.
+- Every address the website links to resolves, followed as a browser would
+  rather than checked as a file. The first version of this check passed green
+  while all four addresses returned 404.
+- Nothing shaped like a secret is in the build. A token whose role is anything
+  but `anon` is caught by decoding it, because a dangerous one is
+  indistinguishable from a safe one by eye.
+- No page preloads a font, and no page's scripts exceed 170 KB gzipped. The
+  preload rule is the one that matters: the 425 KB incident was caused by
+  next/font preloading every weight of every subset, and a byte budget would
+  not have caught it because Devanagari faces are legitimately larger than
+  Latin ones. Script weight is measured from the files each page references,
+  excluding the noModule fallback no modern browser downloads — counting it put
+  the first version of this check 38 KB above what a browser actually pulls,
+  which reads as the app being heavy rather than the measurement being wrong.
+
+**Against a real database, every push — `npm run check:policies`**
+
+Eight attacks on the row-level security policies, run against PostgreSQL in CI.
+It reports a setup failure differently from a security failure, because a setup
+error dressed as a security failure sends the next person hunting a bug that is
+not there.
+
+**By hand, before any change to how report text is handled — `npm run check:no-network`**
+
+Drives a browser, pastes a report, and asserts that nothing was sent, nothing
+stored and no cookie set, in all three languages. Not in `check:built` yet
+because it needs a browser, which is a dependency decision not yet taken. A
+promise this specific deserves a gate, not a habit.
+
+**Not written yet, and named here so the gap is visible**
+
+- **No health-data columns.** A check that would fail the build if the schema
+  grew a column that looks like it holds a report, a finding or a summary.
+  Section 3 is only true while nothing contradicts it, and nothing currently
+  enforces that.
+- **Every explanation is anchored.** A test that would feed known reports
+  through the pipeline and fail if any explanation survives whose quote is not
+  in the source. It cannot exist until the explanation does.
 ---
 
 ## 9. What is deliberately not built

@@ -44,6 +44,15 @@ const pairs = [
   ['white on accent button',         C.neutral['0'],   C.accent['700']],
   ['brand-700 on brand-50 chip',     C.brand['700'],   C.brand['50']],
   ['accent-800 on accent-50 chip',   C.accent['800'],  C.accent['50']],
+  // The report page's three answer panels, and the box a patient pastes into.
+  // These were measured and comfortably clear, but were not under this check
+  // until they had been: they passed because the tokens are well chosen, not
+  // because anything verified them. A patient reading one of these panels is
+  // being told whether their report could be read, so it has to stay legible
+  // whatever the tokens do next.
+  ['accent-900 on accent-50 panel',  C.accent['900'],  C.accent['50']],
+  ['body text on paste box',         C.neutral['900'], C.neutral['0']],
+  ['placeholder on paste box',       C.neutral['600'], C.neutral['0']],
   ['success on page',                C.semantic.success, C.paper.page],
   ['warning on page',                C.semantic.warning, C.paper.page],
   ['danger on page',                 C.semantic.danger,  C.paper.page],
