@@ -116,8 +116,16 @@ Two separate things are needed, and the second is the one that surprises people:
    all. A free sending service covers early access and needs no card, but it
    needs an address to send from, which is question 2 in this document.
 
-**What should happen first:** the address this app is served from. Once accounts
-exist, the address is written into verification links and sessions, and changing
-it breaks both. Today it costs nothing to change. A domain of one's own needs a
-card; `github.io` does not, and is honest but does not look like somewhere to
-send a medical report.
+**The address is settled: `github.io`.** Decided deliberately, with the costs
+known, and not to be reopened without a reason that is new. What follows is the
+record of what was accepted, so that a later decision is informed rather than
+surprised.
+
+- A domain does **not** require an international card. Indian registrars accept
+  UPI and renew by invoice. That was wrong when it was first written here.
+- Moving later is not free. Once accounts exist the address is written into
+  verification links and live sessions, and changing it signs people out and
+  breaks half-finished sign-ups. The cheap moment to move was before A2.
+- The address is shared. See the constraint in `docs/ARCHITECTURE.md`: every
+  site published from this account answers on the same origin, so none of them
+  can be isolated from another in the browser.

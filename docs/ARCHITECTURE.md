@@ -167,6 +167,39 @@ next-intl with `en`, `hi`, `mr`, the same three catalogues and the same key
 parity check as the website, so a missing translation fails the build instead
 of showing a broken string to a patient.
 
+### A constraint that comes with the address
+
+The app is served from `prathampc-codes.github.io/MyHealPass-App/`. The part
+before the first slash is the **origin**, and the browser's security boundary is
+the origin, not the path. Every site published from this account shares it.
+
+This was measured, not assumed: a token stored by the app at its own path was
+read back, unchanged, by a page of the website. They are one origin to the
+browser, so they are one storage area.
+
+What follows for accounts:
+
+1. **A signed-in patient's session is readable by any page on that origin.**
+   Today that means the marketing website, which is static, takes no input and
+   carries few dependencies — a small risk, not a theoretical one, since a
+   compromised dependency there would be enough.
+
+2. **No other site may be published to Pages from this account.** Not a tool,
+   not an experiment, not a demo. Each one would be able to read patients'
+   sessions. This is a standing rule, not a preference.
+
+3. **Path scoping is not a defence.** Cookies accept a path, but any page on the
+   origin can set and read cookies at any path, so it isolates nothing from an
+   attacker. There is no way to partition one origin.
+
+4. **A session kept only in memory** would avoid the exposure, at the cost of
+   signing the patient out on every page load. It is not worth it yet and the
+   option is recorded rather than taken.
+
+The clean fix is a separate origin, which means a domain. That was considered
+and declined for now with these costs understood; see
+`docs/OPEN_QUESTIONS.md` question 8.
+
 ### The database, and how it is proved
 
 One table so far: `profiles`, holding an account id, a chosen name and a
