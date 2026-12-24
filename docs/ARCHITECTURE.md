@@ -455,6 +455,13 @@ breaking it on purpose before it was trusted.
 - Nine tests on reading pasted report text, including the letterhead that two
   earlier versions of that logic read as a complete report.
 - Consent cannot be forged by hand, and nothing casts its way around it.
+- Every column in the schema is one this product decided to hold. This is an
+  allowlist, naming each column and what it is for, and not a list of forbidden
+  words — the dangerous column is never called "diagnosis", it is called
+  "notes", or "content", or "data". A column nobody wrote down does not get to
+  exist. A second pass runs over the allowlist itself, because the list records
+  that a decision was made and not that it was a good one. Tested five ways,
+  including the realistic one: a column called `notes` is refused.
 
 **On the built output, before it ships — `npm run check:built`**
 
@@ -493,13 +500,10 @@ promise this specific deserves a gate, not a habit.
 
 **Not written yet, and named here so the gap is visible**
 
-- **No health-data columns.** A check that would fail the build if the schema
-  grew a column that looks like it holds a report, a finding or a summary.
-  Section 3 is only true while nothing contradicts it, and nothing currently
-  enforces that.
 - **Every explanation is anchored.** A test that would feed known reports
   through the pipeline and fail if any explanation survives whose quote is not
   in the source. It cannot exist until the explanation does.
+
 ---
 
 ## 9. What is deliberately not built
