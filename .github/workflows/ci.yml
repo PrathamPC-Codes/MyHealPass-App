@@ -38,3 +38,37 @@ jobs:
       # addresses a visitor can reach, not about files the author wrote.
       - name: Check every address the website links to
         run: npm run check:built
+
+  # The database's security policies, attacked against a real PostgreSQL.
+  #
+  # A separate job because it needs a database and the rest does not, and
+  # because its failure means something different in kind: not a broken page,
+  # but one patient able to read another's record.
+  policies:
+    name: Attack the security policies
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Attack the policies
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+        run: npm run check:policies

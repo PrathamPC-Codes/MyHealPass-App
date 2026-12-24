@@ -120,9 +120,9 @@ links to its contact page. A broken path here becomes a dead end there.
 
 | | Milestone | State |
 |---|---|---|
-| A0 | Decisions, documents and the shared contract | in progress |
-| A1 | Skeleton, deployed, the four paths answering | |
-| A2 | Accounts | |
+| A0 | Decisions, documents and the shared contract | done |
+| A1 | Skeleton, deployed, the four paths answering | done |
+| A2 | Accounts | data layer done and tested; the rest blocked, see below |
 | A3 | Consent and deletion | |
 | A4 | Report intake, nothing stored | |
 | A5 | The explanation | |
@@ -134,3 +134,13 @@ links to its contact page. A broken path here becomes a dead end there.
 Order is deliberate. A3 comes before A4 because consent and deletion must exist
 before anything sensitive can arrive. A1 is worth finishing early on its own:
 it is what turns the website's buttons from a message into a working link.
+
+A2 is split because only half of it can be built alone. The database schema and
+its security policies are written and attacked against a real PostgreSQL in CI,
+and they needed no account to build or to prove. Everything else — a sign-up
+form that signs anyone up — needs a backend project that only the owner of this
+product can create, and an email sender that can reach a patient rather than
+only the project's own team. Those are in `docs/OPEN_QUESTIONS.md`.
+
+A sign-up form that cannot sign anyone up would be the same false front that A1
+deliberately avoided, so it is not built until it can work.

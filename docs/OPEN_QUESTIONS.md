@@ -92,3 +92,32 @@ them to a consultation".
 ## Answered
 
 Nothing yet.
+
+---
+
+## 8. A backend project, and an email sender that can reach a patient
+
+**Blocks:** the rest of A2 — a sign-up form that signs anyone up.
+
+The database schema and its security policies are written and attacked in CI
+against a real PostgreSQL, which needed no account. Everything past that does.
+
+Two separate things are needed, and the second is the one that surprises people:
+
+1. **A backend project.** It cannot be created on the product owner's behalf.
+   The free tier needs no card. Two limits matter later rather than now: a
+   project with no traffic for a week is paused until someone wakes it, and the
+   free tier keeps no backups. Neither is a problem while there are no patients;
+   both are a problem at launch, when the table holds records of consent and
+   losing them means losing the proof that consent was given.
+
+2. **An email sender.** The built-in one sends two messages an hour and only to
+   members of the project's own team, so it cannot verify a patient's address at
+   all. A free sending service covers early access and needs no card, but it
+   needs an address to send from, which is question 2 in this document.
+
+**What should happen first:** the address this app is served from. Once accounts
+exist, the address is written into verification links and sessions, and changing
+it breaks both. Today it costs nothing to change. A domain of one's own needs a
+card; `github.io` does not, and is honest but does not look like somewhere to
+send a medical report.

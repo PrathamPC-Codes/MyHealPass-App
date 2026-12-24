@@ -167,6 +167,29 @@ next-intl with `en`, `hi`, `mr`, the same three catalogues and the same key
 parity check as the website, so a missing translation fails the build instead
 of showing a broken string to a patient.
 
+### The database, and how it is proved
+
+One table so far: `profiles`, holding an account id, a chosen name and a
+language. No health information of any kind, by the rule in section 3. If it
+leaked whole it would be an embarrassment, not a medical disclosure.
+
+Row-level security is the only thing standing between one patient and another's
+record, so it is not taken on trust. `supabase/tests/rls.sql` attacks the
+policies as a signed-in patient: reading another's row, modifying it, deleting
+it, moving one's own row onto another account, creating a row owned by somebody
+else, and reading anything at all while signed out. Each must be refused.
+
+These run against a real PostgreSQL, in CI, on every push — not against a mock,
+because a mock would only prove the mock agrees with itself. The migrations run
+unmodified; a small stand-in supplies the two things Supabase would otherwise
+provide, `auth.users` and `auth.uid()`, the latter copied from Supabase's own
+definition rather than paraphrased.
+
+The suite was verified by breaking the schema on purpose — disabling row-level
+security, and making the read policy permissive — and confirming it failed both
+times before being restored. A security test that has never failed proves
+nothing.
+
 ### Backend
 
 No API service of this project's own, at any point. Accounts, consents and
