@@ -35,3 +35,6 @@ test-results/
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# A built copy served during checks, if one is ever left behind.
+/ghp/

@@ -31,5 +31,23 @@
   "Footer": {
     "draft": "Early access. Not open yet.",
     "website": "About MyHealPass"
+  },
+  "Report": {
+    "title": "Check whether your report can be read",
+    "intro": "Paste the text of your report below. This page tells you whether the results come through as text. It does not explain them yet.",
+    "label": "Your report",
+    "labelHelp": "Open your report, select all of the text, and paste it here.",
+    "placeholder": "Paste the text of your report here",
+    "empty": "Paste your report above, and this will say what it could read.",
+    "noResultsTitle": "No results found",
+    "noResultsBody": "There is text here, but nothing shaped like a test result. If the results in your report are a picture rather than text, they will not copy across. A photograph or a scan cannot be read this way.",
+    "fewTitle": "Found {count, plural, one {# result} other {# results}}",
+    "fewBody": "If your report has more than this, the rest may not have copied. Some reports keep their results inside a picture, which cannot be copied as text.",
+    "readableTitle": "Found {count, plural, one {# result} other {# results}}",
+    "readableBody": "Your report can be read. Check that number against your own copy before you rely on it.",
+    "clear": "Clear the box",
+    "privacy": "This stays in your browser. Nothing is sent anywhere, and nothing is saved. Closing this tab removes it.",
+    "notOpenTitle": "The explanation is not open yet",
+    "notOpenBody": "When it opens, this page will explain your report in plain language. For now it only checks whether the text can be read at all."
   }
 }

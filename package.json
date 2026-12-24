@@ -11,10 +11,12 @@
     "check:contrast": "node scripts/check-contrast.mjs brand/tokens.json",
     "check:classes": "node scripts/check-classes.mjs",
     "check:paths": "node scripts/check-paths.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:messages && npm run check:contrast && npm run check:classes",
+    "check": "npm run lint && npm run typecheck && npm run check:messages && npm run check:contrast && npm run check:classes && npm run check:report",
     "check:built": "npm run check:paths && npm run check:secrets",
     "check:policies": "node scripts/check-policies.mjs",
-    "check:secrets": "node scripts/check-secrets.mjs"
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:report": "node scripts/check-report-text.mjs",
+    "check:no-network": "node scripts/check-no-network.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
