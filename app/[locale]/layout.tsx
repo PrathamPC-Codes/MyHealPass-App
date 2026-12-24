@@ -18,6 +18,32 @@ import '../globals.css';
  * quantity. Both cover Latin and Devanagari, because a patient switching
  * language mid-sentence must not also switch typeface.
  */
+/*
+ * One family covers Latin and Devanagari, so Hindi and Marathi share the Latin
+ * metrics. Each subset carries its own unicode-range, so the browser fetches a
+ * file only when the page actually contains characters it covers.
+ *
+ * `preload: false` is load-bearing, and it is the same fix the website made in
+ * its W12. next/font preloads every subset it is given, and a
+ * <link rel="preload"> is fetched whether or not one glyph from it is ever
+ * drawn: preload runs before the browser knows what is on the page, so it
+ * overrides the unicode-range gating that would otherwise skip the file. With
+ * two scripts that means every English reader downloads the Devanagari faces
+ * too, at high priority, competing with the text they are waiting for.
+ *
+ * The patients this app is for are on mid-range Android phones on mobile data,
+ * where that is somebody's money.
+ *
+ * Without the preload, unicode-range does its job: an English page fetches the
+ * Latin files and never asks for Devanagari. The cost is that fonts are found
+ * after the stylesheet rather than alongside it, which `display: swap` already
+ * covers — the text is readable in the fallback face throughout, and the
+ * fallback is metric-adjusted, so the swap does not move the page.
+ *
+ * The weight lists below are deliberately left as they are. With preload off a
+ * weight that is never used is never fetched, so trimming them would buy
+ * nothing and risk removing one that some future page needs.
+ */
 const mukta = Mukta({
   subsets: ['latin', 'devanagari'],
   weight: ['400', '500', '600', '700'],
@@ -29,14 +55,16 @@ const mukta = Mukta({
      warning. It must match what the website's layout declares.
   */
   variable: '--font-mukta',
-  display: 'swap'
+  display: 'swap',
+  preload: false
 });
 
 const eczar = Eczar({
   subsets: ['latin', 'devanagari'],
   weight: ['600', '700'],
   variable: '--font-display-face',
-  display: 'swap'
+  display: 'swap',
+  preload: false
 });
 
 export function generateStaticParams() {
