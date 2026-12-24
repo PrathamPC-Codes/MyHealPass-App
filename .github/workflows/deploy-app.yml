@@ -63,7 +63,10 @@ jobs:
       - name: Build the static app
         run: npm run build
 
-      - name: Check every address the website links to
+      # Two things, both about the files the host will actually serve: that
+      # every address the website links to resolves, and that no secret has
+      # found its way into a build that anyone can download.
+      - name: Check the built output
         run: npm run check:built
 
       - name: Upload the app

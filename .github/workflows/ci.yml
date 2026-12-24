@@ -36,7 +36,10 @@ jobs:
       # After the build, not before. This reads out/ — what the host will
       # actually serve — because the contract with the website is about
       # addresses a visitor can reach, not about files the author wrote.
-      - name: Check every address the website links to
+      # Two things, both about the files the host will actually serve: that
+      # every address the website links to resolves, and that no secret has
+      # found its way into a build that anyone can download.
+      - name: Check the built output
         run: npm run check:built
 
   # The database's security policies, attacked against a real PostgreSQL.

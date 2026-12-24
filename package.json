@@ -12,8 +12,9 @@
     "check:classes": "node scripts/check-classes.mjs",
     "check:paths": "node scripts/check-paths.mjs",
     "check": "npm run lint && npm run typecheck && npm run check:messages && npm run check:contrast && npm run check:classes",
-    "check:built": "npm run check:paths",
-    "check:policies": "node scripts/check-policies.mjs"
+    "check:built": "npm run check:paths && npm run check:secrets",
+    "check:policies": "node scripts/check-policies.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
