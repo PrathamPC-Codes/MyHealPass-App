@@ -46,8 +46,13 @@
     "readableTitle": "Found {count, plural, one {# result} other {# results}}",
     "readableBody": "Your report can be read. Check that number against your own copy before you rely on it.",
     "clear": "Clear the box",
-    "privacy": "This stays in your browser. Nothing is sent anywhere, and nothing is saved. Closing this tab removes it.",
     "notOpenTitle": "The explanation is not open yet",
-    "notOpenBody": "When it opens, this page will explain your report in plain language. For now it only checks whether the text can be read at all."
+    "notOpenBody": "When it opens, this page will explain your report in plain language. For now it only checks whether the text can be read at all.",
+    "promiseTitle": "What happens to your report",
+    "promiseNow": "Right now nothing leaves this page. The text you pasted stays in your browser and is gone when you close the tab.",
+    "promiseNotKept": "Your report is never saved.",
+    "promiseNotShared": "It is never shared with anyone, and never used to train anything.",
+    "promiseNotAdvice": "An explanation tells you what the words mean. It is not a diagnosis and not medical advice — what your results mean for you is your doctor's judgement.",
+    "promiseSoon": "When the explanation opens, you will be shown this again and asked to agree before any text is sent."
   }
 }

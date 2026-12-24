@@ -95,9 +95,22 @@ export function PasteReport() {
         </button>
       ) : null}
 
-      <p className="mt-8 max-w-prose border-t border-border pt-5 text-sm text-fg-muted">
-        {t('privacy')}
-      </p>
+      {/* What happens to the report, said before anything happens to it.
+          Consent is not a box at the end; it is knowing first. The wording is
+          in the present tense because every line of it is true now and stays
+          true — only the last line changes when the explanation opens. */}
+      <section className="mt-10 border-t border-border pt-6">
+        <h2 className="font-display text-lg font-semibold tracking-tight">
+          {t('promiseTitle')}
+        </h2>
+        <p className="mt-2 max-w-prose text-fg-muted">{t('promiseNow')}</p>
+        <ul className="mt-4 max-w-prose space-y-2 text-fg-muted">
+          <li className="border-l-2 border-paper-line pl-4">{t('promiseNotKept')}</li>
+          <li className="border-l-2 border-paper-line pl-4">{t('promiseNotShared')}</li>
+          <li className="border-l-2 border-paper-line pl-4">{t('promiseNotAdvice')}</li>
+        </ul>
+        <p className="mt-4 max-w-prose text-sm text-fg-muted">{t('promiseSoon')}</p>
+      </section>
     </div>
   );
 }

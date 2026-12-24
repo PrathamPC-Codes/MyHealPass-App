@@ -5,6 +5,7 @@ import {hasLocale, NextIntlClientProvider} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {Eczar, Mukta} from 'next/font/google';
 import {routing} from '@/i18n/routing';
+import {contentSecurityPolicy} from '@/lib/security';
 import {SiteHeader} from '@/components/SiteHeader';
 import {SiteFooter} from '@/components/SiteFooter';
 import '../globals.css';
@@ -102,6 +103,9 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} className={`${mukta.variable} ${eczar.variable}`}>
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
           {/* First in the DOM so it is the first thing a keyboard reaches. */}

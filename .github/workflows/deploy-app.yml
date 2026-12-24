@@ -63,9 +63,11 @@ jobs:
       - name: Build the static app
         run: npm run build
 
-      # Two things, both about the files the host will actually serve: that
-      # every address the website links to resolves, and that no secret has
-      # found its way into a build that anyone can download.
+      # Everything about the files the host will actually serve: the hash of
+      # each inline script is written into that page's security policy, every
+      # address the website links to resolves, and no secret has found its way
+      # into a build that anyone can download. Runs before the upload, so what
+      # ships is what was checked.
       - name: Check the built output
         run: npm run check:built
 
