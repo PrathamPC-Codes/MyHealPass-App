@@ -27,6 +27,20 @@ export function PasteReport() {
   const [text, setText] = useState('');
   const read = useMemo(() => readReportText(text), [text]);
 
+  /*
+   * The count is passed twice on purpose. `count` is a number, because the
+   * plural rule needs one; `shown` is the same value as a string, because that
+   * is what gets printed.
+   *
+   * ICU prints a number in the locale's own numbering system, and CLDR gives
+   * Marathi the Devanagari one — so this read "४ निकाल सापडले" while the report
+   * the patient is being asked to compare it against reads "4". Devanagari
+   * numerals are standard in formal Marathi print, but where Marathi sits
+   * beside a data table or in an interface, Western digits are the better
+   * match, and a lab report is exactly that. The words stay Marathi; only the
+   * digit follows the report.
+   */
+
   // Mint is only for the moment something becomes clear. Everything else
   // stays in ink, so a cautious message does not read as an error.
   const tone =
@@ -74,12 +88,16 @@ export function PasteReport() {
           </>
         ) : read.kind === 'fewResults' ? (
           <>
-            <p className="font-semibold">{t('fewTitle', {count: read.found})}</p>
+            <p className="font-semibold">
+              {t('fewTitle', {count: read.found, shown: String(read.found)})}
+            </p>
             <p className="mt-1">{t('fewBody')}</p>
           </>
         ) : (
           <>
-            <p className="font-semibold">{t('readableTitle', {count: read.found})}</p>
+            <p className="font-semibold">
+              {t('readableTitle', {count: read.found, shown: String(read.found)})}
+            </p>
             <p className="mt-1">{t('readableBody')}</p>
           </>
         )}

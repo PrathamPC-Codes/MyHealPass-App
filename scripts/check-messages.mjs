@@ -92,5 +92,31 @@ for (const locale of locales.filter((l) => l !== reference)) {
   }
 }
 
+/*
+ * No plural may print its number with ICU's "#".
+ *
+ * "#" is formatted in the locale's own numbering system, and CLDR gives Marathi
+ * the Devanagari one — so a count rendered that way reads "४" while the lab
+ * report the patient is asked to compare it against reads "4". The messages
+ * pass the number twice instead: `count` for the plural rule, `shown` as a
+ * string for printing. Writing "#" is tidier and silently wrong, so it is
+ * refused here rather than noticed on a Marathi page nobody is reading.
+ */
+for (const locale of locales) {
+  const theirs = values(locale);
+  for (const [key, text] of Object.entries(theirs)) {
+    if (typeof text !== 'string') continue;
+    if (!/\{[^}]*,\s*plural\s*,/.test(text)) continue;
+    // "#" inside the plural's own branches, not a stray hash in prose.
+    if (/\{[^{}]*\}|#/.test(text) && /\{[^}]*plural[^}]*\{[^{}]*#/.test(text.replace(/\s+/g, ' '))) {
+      console.error(
+        `  ${locale}: ${key} prints its number with "#". Use {shown} instead; ` +
+        `see the note in this file.`
+      );
+      failed = true;
+    }
+  }
+}
+
 if (failed) process.exit(1);
 console.log(`All ${locales.length} catalogues agree.`);
