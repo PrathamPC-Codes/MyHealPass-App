@@ -312,6 +312,39 @@ built, the model provider's host is added there and nowhere else, which makes
 that single line the complete list of everywhere a patient's report could
 travel. It should never hold more than one host.
 
+### The standard the explanation has to meet
+
+Reviewed and approved by Prathamesh Chavan, pharmacist, on 2026-12-25: the example
+explanations at `/[locale]/reports/example/`, in all three languages, and the
+line they draw.
+
+That line is the useful part of the approval, because it is what the model will
+be held to. Each explanation does exactly two things:
+
+- says what the test measures, in words a patient who has never seen the term
+  before can follow;
+- says where the number sits against the range printed beside it on their own
+  report.
+
+And it does none of these:
+
+- names a condition, however obvious the condition seems;
+- suggests a cause;
+- recommends an action, including seeing a doctor sooner;
+- says whether a result is good or bad, serious or mild.
+
+The conservative reading was chosen deliberately and argued against: a patient
+who learns a value is below range and nothing more may be frightened without
+being informed. It was kept because the alternative — one more sentence of
+interpretation — is the first step on a path that ends in a diagnosis, which
+rule 3 of the brief forbids and which no amount of care makes safe in software.
+
+**What this approval is not.** Rule 4 of the brief requires that a pharmacist
+read real model output against real reports before anything a model writes
+reaches a patient. These explanations are written by hand, so they are not that
+sign-off and do not stand in for it. What they are is the specification the
+model's output will be measured against when that sign-off happens.
+
 ### Consent, enforced by the compiler
 
 The dangerous moment in this product is the one where a patient's report leaves
