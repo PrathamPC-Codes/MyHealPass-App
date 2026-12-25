@@ -16,6 +16,23 @@ const rawBasePath = (process.env.BASE_PATH ?? '').trim().replace(/\/+$/, '');
 if (rawBasePath && !rawBasePath.startsWith('/')) {
   throw new Error(`BASE_PATH must start with "/" — got ${JSON.stringify(rawBasePath)}`);
 }
+/*
+ * Say so when it is missing.
+ *
+ * A build with no BASE_PATH is correct for a custom domain and wrong for
+ * GitHub Pages, and the two look identical until the browser asks for
+ * /_next/... instead of /MyHealPass-App/_next/... and gets a 404 for every
+ * script and stylesheet. The page then renders as unstyled HTML, which looks
+ * like a broken stylesheet rather than a missing variable, and sends whoever
+ * is looking at it hunting in the wrong place. It cost an afternoon twice in
+ * one day. One line is cheaper.
+ */
+if (!rawBasePath) {
+  console.warn(
+    '\n  BASE_PATH is not set. This build serves from the root of a domain.' +
+    '\n  For GitHub Pages, build with: BASE_PATH=/MyHealPass-App\n'
+  );
+}
 const basePath = rawBasePath;
 
 /*
