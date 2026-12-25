@@ -563,6 +563,26 @@ stored and no cookie set, in all three languages. Not in `check:built` yet
 because it needs a browser, which is a dependency decision not yet taken. A
 promise this specific deserves a gate, not a habit.
 
+**Run by hand, against the site that is actually served**
+
+`npm run audit:live` loads all 18 live pages in a real browser at phone width
+and checks what a patient would get: the status, one `<h1>`, a way onward, no
+script errors, nothing the policy refused, no sideways scrolling, and targets a
+thumb can hit. Everything else in this repository runs *before* the deploy, so
+none of it can see a wrong Pages setting, a stale build, or a `BASE_PATH` that
+was right locally and missing in CI.
+
+It needs a browser, which is deliberately not a dependency of this project, so
+it is not in CI.
+
+Two standards are kept apart in it. Falling short of **WCAG 2.2 AA** — 24px,
+with that standard's own spacing exception, measured rather than argued about —
+fails the audit. Falling short of this project's **44px** convention while
+meeting AA is reported and does not fail: a table of laboratory results cannot
+have 44px rows and still look like the paper a patient is holding. The 44px
+house rule is enforced by `check:taps` on the source, which is where a
+convention belongs.
+
 **Not written yet, and named here so the gap is visible**
 
 - **The explanation against a real model.** The anchoring rules above are

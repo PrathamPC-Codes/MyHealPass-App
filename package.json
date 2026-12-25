@@ -24,7 +24,8 @@
     "check:anchoring": "node scripts/check-anchoring.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:dead-ends": "node scripts/check-dead-ends.mjs",
-    "check:taps": "node scripts/check-tap-targets.mjs"
+    "check:taps": "node scripts/check-tap-targets.mjs",
+    "audit:live": "node scripts/audit-live.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
