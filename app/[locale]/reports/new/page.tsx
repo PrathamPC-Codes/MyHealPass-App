@@ -44,7 +44,7 @@ export default async function Page({params}: {params: Promise<{locale: string}>}
         <p className="mt-4">
           <Link
             href="/reports/example"
-            className="font-semibold text-accent-800 underline underline-offset-4"
+            className="inline-flex min-h-11 items-center font-semibold text-accent-800 underline underline-offset-4"
           >
             {t('seeExample')}
           </Link>

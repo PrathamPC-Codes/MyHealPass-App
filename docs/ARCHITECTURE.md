@@ -488,6 +488,13 @@ breaking it on purpose before it was trusted.
 - Nine tests on reading pasted report text, including the letterhead that two
   earlier versions of that logic read as a complete report.
 - Consent cannot be forged by hand, and nothing casts its way around it.
+- Every link and button has a target a thumb can hit. Measured at 390px on the
+  live site: every link added in one afternoon was under 44px tall, and one was
+  worse than new — the link to the website already carried `min-h-11` and lost
+  it when it was moved into a list, so a correct target was broken by a change
+  that had nothing to do with it. Inline links in a sentence are exempt from
+  target size and there are none here yet; when the first arrives the check
+  will say so, and the exemption gets made deliberately.
 - Every page leads somewhere else in the app. Measured before this existed: 12
   of 18 live pages had no link inside `<main>` to anywhere else — all three
   home pages and every "not open yet" placeholder — while two pages worked

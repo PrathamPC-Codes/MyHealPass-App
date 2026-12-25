@@ -49,7 +49,7 @@ export async function Building({
           <li>
             <Link
               href="/reports/example"
-              className="font-semibold text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
             >
               {t('seeExample')}
             </Link>
@@ -58,7 +58,7 @@ export async function Building({
           <li>
             <Link
               href="/reports/new"
-              className="font-semibold text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
             >
               {t('tryReport')}
             </Link>
@@ -68,7 +68,7 @@ export async function Building({
             <li>
               <a
                 href={about}
-                className="font-semibold text-primary underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
               >
                 {t('readWebsite')}
               </a>

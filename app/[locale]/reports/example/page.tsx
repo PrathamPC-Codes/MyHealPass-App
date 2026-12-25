@@ -91,7 +91,7 @@ export default async function ExamplePage({params}: {params: Promise<{locale: Lo
         <h2 className="font-display text-lg font-semibold tracking-tight">{t('limitTitle')}</h2>
         <p className="mt-2 max-w-prose text-fg-muted">{t('limitBody')}</p>
         <p className="mt-6">
-          <Link href="/reports/new" className="font-semibold text-accent-800 underline underline-offset-4">
+          <Link href="/reports/new" className="inline-flex min-h-11 items-center font-semibold text-accent-800 underline underline-offset-4">
             {t('backToPaste')}
           </Link>
         </p>

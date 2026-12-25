@@ -49,7 +49,7 @@ export default async function Home({params}: {params: Promise<{locale: string}>}
           <li>
             <Link
               href="/reports/example"
-              className="font-display text-lg font-semibold text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center font-display text-lg font-semibold text-primary underline-offset-4 hover:underline"
             >
               {tb('seeExample')}
             </Link>
@@ -58,7 +58,7 @@ export default async function Home({params}: {params: Promise<{locale: string}>}
           <li>
             <Link
               href="/reports/new"
-              className="font-display text-lg font-semibold text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center font-display text-lg font-semibold text-primary underline-offset-4 hover:underline"
             >
               {tb('tryReport')}
             </Link>

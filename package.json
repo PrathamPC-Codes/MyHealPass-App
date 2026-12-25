@@ -11,7 +11,7 @@
     "check:contrast": "node scripts/check-contrast.mjs brand/tokens.json",
     "check:classes": "node scripts/check-classes.mjs",
     "check:paths": "node scripts/check-paths.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:messages && npm run check:contrast && npm run check:classes && npm run check:report && npm run check:consent && npm run check:columns && npm run check:anchoring",
+    "check": "npm run lint && npm run typecheck && npm run check:messages && npm run check:contrast && npm run check:classes && npm run check:report && npm run check:consent && npm run check:columns && npm run check:anchoring && npm run check:taps",
     "check:built": "npm run seal:csp && npm run check:paths && npm run check:secrets && npm run check:weight && npm run check:a11y && npm run check:dead-ends",
     "check:policies": "node scripts/check-policies.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
@@ -23,7 +23,8 @@
     "check:columns": "node scripts/check-columns.mjs",
     "check:anchoring": "node scripts/check-anchoring.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
-    "check:dead-ends": "node scripts/check-dead-ends.mjs"
+    "check:dead-ends": "node scripts/check-dead-ends.mjs",
+    "check:taps": "node scripts/check-tap-targets.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
