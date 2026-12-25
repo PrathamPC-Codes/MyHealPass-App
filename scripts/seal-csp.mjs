@@ -68,7 +68,16 @@ for (const file of files) {
   const scriptSrc = ["'self'", ...found].join(' ');
   const next = text.replace(
     new RegExp(`(${MARKER} content=")([^"]*)(")`),
-    (_all, head, policy, tail) => `${head}${policy}; script-src ${scriptSrc}${tail}`
+    /*
+     * Any script-src already there is dropped before the new one is written.
+     * Without this, sealing a build twice leaves two script-src directives in
+     * one policy; the browser ignores the duplicate and keeps the first, so
+     * nothing breaks, but the page then carries a policy that contradicts
+     * itself and logs an error in every console that opens it. A check that
+     * leaves rubbish behind is a check people stop believing.
+     */
+    (_all, head, policy, tail) =>
+      `${head}${policy.replace(/;\s*script-src[^;"]*/g, '')}; script-src ${scriptSrc}${tail}`
   );
 
   if (next !== text) {

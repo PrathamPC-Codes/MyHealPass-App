@@ -455,6 +455,15 @@ breaking it on purpose before it was trusted.
 - Nine tests on reading pasted report text, including the letterhead that two
   earlier versions of that logic read as a complete report.
 - Consent cannot be forged by hand, and nothing casts its way around it.
+- Every page's structure holds up for someone who cannot see it: one main, one
+  h1, headings that do not skip a level, the declared language matching the
+  page, every form control announced as something, every aria reference
+  pointing at an element that exists. The website has had this since W11; the
+  app, which is the half with a form in it, had nothing. Proved by breaking it
+  seven ways — and the first version passed a textarea whose label had been
+  renamed to `data-for`, because `\bfor=` matches inside `data-for=`. That was
+  the one fault the check existed to catch, and reading the code would not have
+  found it.
 - Nothing in an explanation survives that is not in the patient's own report.
   Thirteen cases, including the two that a naive version lets through: an
   honest quote with an invented number written beside it, and a bare term with

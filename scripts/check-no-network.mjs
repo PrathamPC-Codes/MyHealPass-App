@@ -63,10 +63,31 @@ await new Promise((r) => setTimeout(r, 900));
 let failures = 0;
 const fail = (m) => { console.error(`    FAIL  ${m}`); failures += 1; };
 
+/*
+ * A failure of this check and a failure to RUN this check are different
+ * things, and saying so is the whole point of this variable.
+ *
+ * The page proves it read the report by printing a count. If the page never
+ * hydrates, no count appears, and the honest reading of that is "the check
+ * could not run" — but the first version of this file reported it as "the
+ * report did not stay in the browser", which is a privacy failure, which is
+ * frightening, and which was not true. It cost real time: the build had simply
+ * been made without BASE_PATH, so every script 404'd under the path this
+ * server uses, and nothing ran at all.
+ *
+ * check-policies.mjs already learned this lesson. This file had not.
+ */
+const notLoaded = [];
+
 try {
   const browser = await playwright.chromium.launch();
   for (const locale of ['en', 'hi', 'mr']) {
     const page = await browser.newPage();
+    page.on('response', (r) => {
+      if (r.status() === 404 && /\.(js|css)$/.test(r.url().split('?')[0])) {
+        notLoaded.push(`${locale}: ${new URL(r.url()).pathname}`);
+      }
+    });
     await page.goto(`${BASE}/${locale}/reports/new/`, {waitUntil: 'networkidle'});
 
     // Everything from here on is the part under test.
@@ -90,7 +111,9 @@ try {
     // The page must actually have read the report, or this proves nothing.
     // Marathi renders the count in Devanagari digits, which is what CLDR says
     // Marathi does. Both scripts count as a number here.
-    if (!/[\d\u0966-\u096F]/.test(shown)) {
+    // Only counted as a failure when the page actually loaded; otherwise it is
+    // reported below as a build that could not run, which is what it is.
+    if (!/[\d\u0966-\u096F]/.test(shown) && notLoaded.length === 0) {
       fail(`${locale}: the page reported no count, so nothing was read`);
     }
 
@@ -105,6 +128,17 @@ try {
 }
 
 console.log();
+if (notLoaded.length > 0) {
+  console.error('  The check could not run, because the build did not load.\n');
+  console.error(`  ${notLoaded.length} script or stylesheet request(s) returned 404, starting with:`);
+  for (const u of notLoaded.slice(0, 3)) console.error(`    ${u}`);
+  console.error('\n  This is almost always a build made without BASE_PATH. This server'); 
+  console.error('  serves the app under /MyHealPass-App/, so a build without that prefix');
+  console.error('  asks for its scripts at the wrong address and nothing runs.');
+  console.error('  Build with: BASE_PATH=/MyHealPass-App npm run build\n');
+  console.error('  This is NOT a privacy failure. Nothing has been proved either way.\n');
+  process.exit(2);
+}
 if (failures) {
   console.error(`  ${failures} failure(s): the report did not stay in the browser.\n`);
   process.exit(1);
