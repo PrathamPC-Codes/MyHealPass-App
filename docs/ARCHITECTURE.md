@@ -455,6 +455,14 @@ breaking it on purpose before it was trusted.
 - Nine tests on reading pasted report text, including the letterhead that two
   earlier versions of that logic read as a complete report.
 - Consent cannot be forged by hand, and nothing casts its way around it.
+- Nothing in an explanation survives that is not in the patient's own report.
+  Thirteen cases, including the two that a naive version lets through: an
+  honest quote with an invented number written beside it, and a bare term with
+  a clinical judgement attached. An earlier note in this document said this
+  check could not exist until the explanation did. That was wrong — the
+  anchoring is string work and needs no model — and it is written here because
+  the claim sat in this file for a day and nobody would otherwise know it had
+  been a mistake.
 - Every column in the schema is one this product decided to hold. This is an
   allowlist, naming each column and what it is for, and not a list of forbidden
   words — the dangerous column is never called "diagnosis", it is called
@@ -500,9 +508,11 @@ promise this specific deserves a gate, not a habit.
 
 **Not written yet, and named here so the gap is visible**
 
-- **Every explanation is anchored.** A test that would feed known reports
-  through the pipeline and fail if any explanation survives whose quote is not
-  in the source. It cannot exist until the explanation does.
+- **The explanation against a real model.** The anchoring rules above are
+  proved against written-out cases. What no test can yet say is how often a
+  real model trips them, which is the number that decides whether the rules are
+  right. In particular, the quote is matched case-sensitively, and whether that
+  is too strict is a question for measurement and not for an opinion.
 
 ---
 

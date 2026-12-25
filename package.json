@@ -11,7 +11,7 @@
     "check:contrast": "node scripts/check-contrast.mjs brand/tokens.json",
     "check:classes": "node scripts/check-classes.mjs",
     "check:paths": "node scripts/check-paths.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:messages && npm run check:contrast && npm run check:classes && npm run check:report && npm run check:consent && npm run check:columns",
+    "check": "npm run lint && npm run typecheck && npm run check:messages && npm run check:contrast && npm run check:classes && npm run check:report && npm run check:consent && npm run check:columns && npm run check:anchoring",
     "check:built": "npm run seal:csp && npm run check:paths && npm run check:secrets && npm run check:weight",
     "check:policies": "node scripts/check-policies.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
@@ -20,7 +20,8 @@
     "seal:csp": "node scripts/seal-csp.mjs",
     "check:consent": "node scripts/check-consent.mjs",
     "check:weight": "node scripts/check-weight.mjs",
-    "check:columns": "node scripts/check-columns.mjs"
+    "check:columns": "node scripts/check-columns.mjs",
+    "check:anchoring": "node scripts/check-anchoring.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
