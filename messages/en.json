@@ -53,6 +53,26 @@
     "promiseNotKept": "Your report is never saved.",
     "promiseNotShared": "It is never shared with anyone, and never used to train anything.",
     "promiseNotAdvice": "An explanation tells you what the words mean. It is not a diagnosis and not medical advice — what your results mean for you is your doctor's judgement.",
-    "promiseSoon": "When the explanation opens, you will be shown this again and asked to agree before any text is sent."
+    "promiseSoon": "When the explanation opens, you will be shown this again and asked to agree before any text is sent.",
+    "seeExample": "See an example of an explanation"
+  },
+  "Example": {
+    "badge": "Example",
+    "title": "What an explanation will look like",
+    "intro": "This is an example. The report below is made up and its patient is called SPECIMEN, EXAMPLE — no real person's results appear here. It is published so the wording can be checked before the explanation opens.",
+    "reportTitle": "The report",
+    "reportNote": "A report with selectable text, which is the kind this app can read. It cannot read a photograph or a scan.",
+    "explainTitle": "The explanation",
+    "i1": "Haemoglobin is the part of your blood that carries oxygen from your lungs to the rest of your body. Your report shows 9.2, and the range printed beside it is 13.0 to 17.0. This reading is below that range.",
+    "i2": "White blood cells are part of how your body responds to infection. Your report shows 11.8, and the range printed beside it is 4.0 to 10.0. This reading is above that range.",
+    "i3": "Platelets are what your blood uses to form a clot and stop bleeding. Your report shows 148, and the range printed beside it is 150 to 410. This reading is just below that range.",
+    "i4": "Creatinine is a waste product that healthy kidneys filter out of the blood. Your report shows 1.42, and the range printed beside it is 0.70 to 1.30. This reading is above that range.",
+    "i5": "HbA1c reflects the average amount of sugar in your blood over roughly the past three months. Your report shows 7.8, and the range printed beside it is 4.0 to 5.6. This reading is above that range.",
+    "iInvented": "Your vitamin D is low and should be corrected.",
+    "droppedTitle": "One line was left out",
+    "droppedBody": "{count, plural, one {{shown} part of this explanation named a result that is not in the report above, so it was removed before you saw it.} other {{shown} parts of this explanation named results that are not in the report above, so they were removed before you saw them.}}",
+    "limitTitle": "What this is, and what it is not",
+    "limitBody": "An explanation tells you what the words on your report mean, and where each number sits against the range printed beside it. It is not a diagnosis and it is not medical advice. What your results mean for you is your doctor's judgement.",
+    "backToPaste": "Try it with your own report"
   }
 }

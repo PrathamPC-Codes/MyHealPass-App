@@ -1,4 +1,5 @@
 import {getTranslations, setRequestLocale} from 'next-intl/server';
+import {Link} from '@/i18n/navigation';
 import {Container} from '@/components/Container';
 import {PasteReport} from '@/components/PasteReport';
 import {routing} from '@/i18n/routing';
@@ -40,6 +41,14 @@ export default async function Page({params}: {params: Promise<{locale: string}>}
           {t('notOpenTitle')}
         </h2>
         <p className="mt-2 max-w-prose text-fg-muted">{t('notOpenBody')}</p>
+        <p className="mt-4">
+          <Link
+            href="/reports/example"
+            className="font-semibold text-accent-800 underline underline-offset-4"
+          >
+            {t('seeExample')}
+          </Link>
+        </p>
       </div>
     </Container>
   );
