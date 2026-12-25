@@ -488,6 +488,14 @@ breaking it on purpose before it was trusted.
 - Nine tests on reading pasted report text, including the letterhead that two
   earlier versions of that logic read as a complete report.
 - Consent cannot be forged by hand, and nothing casts its way around it.
+- Every page leads somewhere else in the app. Measured before this existed: 12
+  of 18 live pages had no link inside `<main>` to anywhere else — all three
+  home pages and every "not open yet" placeholder — while two pages worked
+  perfectly well behind them and a visitor was never told. Every other check
+  passed, because none of them asks the only question someone who has just
+  arrived has: from here, where can I go? Only links inside `<main>` count; the
+  header and footer carry a logo and a language switcher on every page, and
+  counting those would call every page connected and prove nothing.
 - Every page's structure holds up for someone who cannot see it: one main, one
   h1, headings that do not skip a level, the declared language matching the
   page, every form control announced as something, every aria reference

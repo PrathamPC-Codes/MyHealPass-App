@@ -47,6 +47,7 @@ const WITHOUT_POLICY = new Set([
 const files = html(OUT);
 let sealed = 0;
 let hashes = 0;
+let alreadySealed = 0;
 const missing = [];
 
 for (const file of files) {
@@ -84,6 +85,16 @@ for (const file of files) {
     writeFileSync(file, next);
     sealed += 1;
     hashes += found.size;
+  } else {
+    /*
+     * Byte for byte what is already on disk, which is what sealing an
+     * already-sealed build should produce. Counted separately because
+     * reporting it as "Sealed 0 pages" reads as a failure — it stopped work
+     * for several minutes while this was checked — when it is the opposite:
+     * it is the proof that re-sealing changes nothing.
+     */
+    alreadySealed += 1;
+    hashes += found.size;
   }
 }
 
@@ -94,4 +105,9 @@ if (missing.length) {
   process.exit(1);
 }
 
-console.log(`  Sealed ${sealed} pages; ${hashes} inline script hashes named.`);
+if (sealed === 0 && alreadySealed > 0) {
+  console.log(`  ${alreadySealed} pages were already sealed, with ${hashes} inline script hashes; nothing changed.`);
+} else {
+  console.log(`  Sealed ${sealed} pages; ${hashes} inline script hashes named.` +
+    (alreadySealed ? ` ${alreadySealed} were already sealed.` : ''));
+}
